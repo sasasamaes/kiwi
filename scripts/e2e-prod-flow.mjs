@@ -14,7 +14,8 @@
  *
  * Default baseUrl: https://kiwi-api-fe54.onrender.com
  * Credentials default to api/prisma/seed.ts demo data; override via env:
- *   E2E_PASSWORD, E2E_MERCHANT_EMAIL, E2E_DRIVER_EMAIL, E2E_DRIVER2_EMAIL
+ *   E2E_PASSWORD, E2E_MERCHANT_EMAIL, E2E_DRIVER_EMAIL, E2E_DRIVER2_EMAIL,
+ *   E2E_ADMIN_EMAIL
  */
 
 const BASE = (process.argv[2] || 'https://kiwi-api-fe54.onrender.com').replace(/\/$/, '');
@@ -23,6 +24,7 @@ const PASSWORD = process.env.E2E_PASSWORD || '123456';
 const MERCHANT = process.env.E2E_MERCHANT_EMAIL || 'luis@kiwi.app';
 const DRIVER = process.env.E2E_DRIVER_EMAIL || 'juan@kiwi.app';
 const DRIVER2 = process.env.E2E_DRIVER2_EMAIL || 'fran@kiwi.app';
+const ADMIN = process.env.E2E_ADMIN_EMAIL || 'admin@kiwi.app';
 const REQUEST_TIMEOUT_MS = Number(process.env.E2E_TIMEOUT_MS) || 30000;
 
 // Cleanup tracking: a run that dies mid-lifecycle must not leave a LIVE
@@ -256,8 +258,16 @@ async function main() {
       token: driverToken,
       body: { status: 'picked_up' },
     });
-    ok('picked_up without proof still rejected (400)', gated.status === 400, `HTTP ${gated.status}`);
-    console.log('⏭️  Walk de entrega omitido: configuran CLOUDINARY_URL en el API para el flujo completo.');
+    // b58e7d0: la foto de recogida pasó a ser opcional (la sube el comercio
+    // si puede); el gate obligatorio que queda es la de entrega.
+    ok('picked_up without proof accepted (200, pickup photo optional)', gated.status === 200 && gated.data?.status === 'picked_up', `HTTP ${gated.status}`);
+    await walk('in_transit_to_delivery');
+    const deliveredNoPhoto = await req('PUT', `/orders/${orderId}/status`, {
+      token: driverToken,
+      body: { status: 'delivered' },
+    });
+    ok('delivered without proof still rejected (400)', deliveredNoPhoto.status === 400, `HTTP ${deliveredNoPhoto.status}`);
+    console.log('⏭️  Walk de entrega completo omitido: configuran CLOUDINARY_URL en el API para el flujo completo.');
   } else {
     await walk('picked_up');
     await walk('in_transit_to_delivery');
@@ -288,11 +298,25 @@ async function main() {
       // comercio no puede cancelarlo directo (403 por diseño): primero el
       // driver lo devuelve a concurso y después se cancela.
       await req('POST', `/orders/${leftoverOrderId}/reject`, { token: driverToken });
-      const cancel = await req('PUT', `/orders/${leftoverOrderId}/status`, {
+      let cancel = await req('PUT', `/orders/${leftoverOrderId}/status`, {
         token: leftoverMerchantToken,
         body: { status: 'cancelled' },
       });
-      console.log(`\n🧹 Leftover order ${cancel.status === 200 ? 'cancelled' : `NOT cancelled (HTTP ${cancel.status})`} (${leftoverOrderId})`);
+      if (cancel.status !== 200) {
+        // Sin Cloudinary el pedido se queda en ruta (no cierra sin foto y
+        // picked_up/in_transit no admiten cancel): el admin lo cierra directo,
+        // igual que una cola trabada en producción.
+        const admin = await req('POST', '/auth/login', {
+          body: { email: ADMIN, password: PASSWORD },
+        });
+        const adminToken = admin.data?.accessToken ?? admin.data?.access_token;
+        cancel = await req('PUT', `/orders/${leftoverOrderId}/status`, {
+          token: adminToken,
+          body: { status: 'delivered' },
+        });
+        if (cancel.status === 200) leftoverOrderDelivered = true;
+      }
+      console.log(`\n🧹 Leftover order ${cancel.status === 200 ? (leftoverOrderDelivered ? 'closed by admin (delivered)' : 'cancelled') : `NOT cancelled (HTTP ${cancel.status})`} (${leftoverOrderId})`);
     } catch (e) {
       console.log(`\n🧹 Could not cancel leftover order ${leftoverOrderId}: ${e.message}`);
     }

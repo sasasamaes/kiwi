@@ -318,6 +318,9 @@ export class OrdersController {
   async createManual(@Body() body: any, @CurrentUser() user: any) {
     return this.ordersService.createManualOrder(body, user.sub);
   }
+  // Regresión d7ff0c9: al insertar admin/create se comió el decorador y la
+  // ruta GET :id desapareció (404 para todo detalle de pedido).
+  @Get(':id')
   @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Get order by ID' })
