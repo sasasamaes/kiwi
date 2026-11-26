@@ -38,7 +38,7 @@ export class HttpsEnforcerMiddleware implements NestMiddleware {
       const hostOk = /^[A-Za-z0-9.-]+(?::\d+)?$/.test(rawHost) && rawHost.length <= 253;
       const rawUrl = req.originalUrl || req.url || '/';
       const urlOk =
-        rawUrl.startsWith('/') && !/[\s\x00-\x1f\x7f]/.test(rawUrl) && rawUrl.length <= 4096;
+        rawUrl.startsWith('/') && !/[\s\p{Control}]/u.test(rawUrl) && rawUrl.length <= 4096;
       const target = hostOk && urlOk ? `https://${rawHost}${rawUrl}` : urlOk ? rawUrl : '/';
       // 308 preserva método y body (301/302 degradan POST a GET en algunos clientes).
       res.redirect(308, target);

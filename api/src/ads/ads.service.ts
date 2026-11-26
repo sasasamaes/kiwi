@@ -41,7 +41,9 @@ export class AdsService {
       const v = (row?.value as any)?.price ?? (row?.value as any);
       const n = Number(v);
       if (Number.isFinite(n) && n >= 0) return n;
-    } catch {}
+    } catch {
+      // Precio por defecto si falla la lectura.
+    }
     return DEFAULT_PRICES[kind];
   }
 

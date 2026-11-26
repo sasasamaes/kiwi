@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Francisco Javier Campos Diaz. Todos los derechos reservados.
 'use client';
 
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
@@ -776,12 +776,16 @@ export default function MenuPage() {
   // "Ahora" solo vale con el local abierto y sin productos de otro día. Si
   // no, el pedido es programado sí o sí (el toggle lo refleja y el modo se
   // fuerza abajo: si no, conviven "ahora" activo + "entrega sábado").
-  const crDow = new Date(Date.now() - 6 * 3_600_000).getUTCDay();
-  const cartHasFutureOnly = cart.some((c) => {
-    if ((c as any).offeredTomorrow) return false;
-    const days = (c as any).availableDays as number[] | undefined;
-    return Array.isArray(days) && days.length > 0 && !days.includes(crDow);
-  });
+  const [crDow] = useState(() => new Date(Date.now() - 6 * 3_600_000).getUTCDay());
+  const cartHasFutureOnly = useMemo(
+    () =>
+      cart.some((c) => {
+        if ((c as any).offeredTomorrow) return false;
+        const days = (c as any).availableDays as number[] | undefined;
+        return Array.isArray(days) && days.length > 0 && !days.includes(crDow);
+      }),
+    [cart, crDow],
+  );
   const nowPossible = merchant?.isOpen !== false && !cartHasTomorrow && !cartHasFutureOnly;
   const scheduleReason = !nowPossible
     ? merchant?.isOpen === false

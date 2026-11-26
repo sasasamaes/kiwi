@@ -3,7 +3,7 @@ import { TTLCache } from '../analytics/analytics-cache';
 
 describe('TTLCache', () => {
   it('el segundo get dentro del TTL no vuelve a llamar al fetcher', async () => {
-    let now = 1_000;
+    const now = 1_000;
     const cache = new TTLCache(45_000, () => now);
     const fetcher = jest.fn().mockResolvedValue({ total: 1 });
 

@@ -29,7 +29,9 @@ export function PinMapPicker({
   const markerObj = useRef<any>(null);
   const LRef = useRef<any>(null);
   const onPickRef = useRef(onPick);
-  onPickRef.current = onPick;
+  useEffect(() => {
+    onPickRef.current = onPick;
+  });
 
   const drawMarker = (la: number | null, ln: number | null) => {
     const L = LRef.current;

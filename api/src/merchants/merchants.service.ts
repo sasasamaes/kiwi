@@ -443,7 +443,7 @@ export class MerchantsService {
       } else {
         const logo = String(data.logoUrl).trim();
         const isHttp = /^https:\/\/\S+$/i.test(logo);
-        const isEmoji = logo.length <= 8 && /[^\u0000-\u007F]/.test(logo);
+        const isEmoji = logo.length <= 8 && /[^\p{ASCII}]/u.test(logo);
         if (!isHttp && !isEmoji) {
           throw new BadRequestException('Logo inválido (URL https o emoji)');
         }

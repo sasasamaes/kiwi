@@ -168,6 +168,7 @@ async function main() {
       deliveryLng: -85.45,
       distanceKm: 1.5,
       orderType: 'immediate',
+      paymentMethod: 'cash',
       specialInstructions: 'Pedido de prueba E2E automatizado',
       readyInMinutes: 20,
     },

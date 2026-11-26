@@ -45,6 +45,7 @@ import {
   isEmojiImage,
   isHttpUrl,
   downscalePhoto,
+  safeNavigateToUrl,
 } from '@kiwi/ui';
 
 const LEVEL_KEY: Record<string, string> = {
@@ -227,7 +228,7 @@ export default function Profile() {
       setMpStatus({ accountId: out.accountId, status: out.status });
       if (out.onboardingUrl) {
         // Misma pestaña: Safari iOS bloquea window.open tras un await.
-        window.location.assign(out.onboardingUrl);
+        safeNavigateToUrl(out.onboardingUrl);
         setMpInfo(t('wdrvmisc.profile.payoutCompleteOnvo'));
       }
     } catch {
@@ -246,7 +247,7 @@ export default function Profile() {
       if (out.status) setMpStatus({ accountId: out.accountId, status: out.status });
       if (out.onboardingUrl) {
         // Misma pestaña: Safari iOS bloquea window.open tras un await.
-        window.location.assign(out.onboardingUrl);
+        safeNavigateToUrl(out.onboardingUrl);
         setMpInfo(t('wdrvmisc.profile.payoutCompleteOnvo'));
       }
     } catch {

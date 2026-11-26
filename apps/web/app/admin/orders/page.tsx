@@ -190,7 +190,9 @@ export default function AdminOrders() {
   const [pendingLive, setPendingLive] = useState(0);
   const liveKey = useRef(0);
   const listCtx = useRef({ page, filter, search, driverId, testFilter });
-  listCtx.current = { page, filter, search, driverId, testFilter };
+  useEffect(() => {
+    listCtx.current = { page, filter, search, driverId, testFilter };
+  });
 
   const STATUS_LABEL: Record<string, string> = {
     pending: t('webadmin1.aorders.status.pending'),

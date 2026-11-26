@@ -52,7 +52,9 @@ export default function Home() {
   const [autoMsg, setAutoMsg] = useState<string | null>(null);
   const manualPauseAt = useRef<number | null>(null);
   const onlineRef = useRef(online);
-  onlineRef.current = online;
+  useEffect(() => {
+    onlineRef.current = online;
+  });
   const kycBlocked = kycRequired && kycStatus !== 'approved';
   const { data } = useQuery({
     queryKey: ['available', online],
@@ -64,6 +66,7 @@ export default function Home() {
   const weekEarnings =
     (bal.data as any)?.weekEarnings != null ? Number((bal.data as any).weekEarnings) : null;
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- mirror intencional: la lista base viene de la query y los sockets la mutan vía setOrders
     if (Array.isArray(data)) setOrders(data);
   }, [data]);
   useEffect(() => {

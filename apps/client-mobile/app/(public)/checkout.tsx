@@ -88,7 +88,7 @@ export default function Checkout() {
     isValidSchedule(schedule) &&
     (method !== 'cash' || cashTendered === '' || Number(cashTendered) >= subtotal);
 
-  const useMyLocation = async () => {
+  const locateMe = async () => {
     setLocating(true);
     setError(null);
     try {
@@ -274,7 +274,7 @@ export default function Checkout() {
               label={locating ? t.checkout.locating : t.checkout.useMyLocation}
               variant="secondary"
               loading={locating}
-              onPress={() => void useMyLocation()}
+              onPress={() => void locateMe()}
             />
             <View style={{ height: 10 }} />
             <Field

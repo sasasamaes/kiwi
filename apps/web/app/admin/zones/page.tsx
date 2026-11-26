@@ -684,6 +684,7 @@ export default function AdminZonesPage() {
       pendingClick.current = null;
     }
     mapObj.current?.remove?.();
+    // eslint-disable-next-line react-hooks/immutability -- destroyMap corre solo en handlers; el init effect vuelve a crear el mapa al reabrir.
     mapObj.current = null;
     layerRef.current = null;
     LRef.current = null;

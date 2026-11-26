@@ -52,7 +52,9 @@ function PlaceMapPicker({
   const markerObj = useRef<any>(null);
   const LRef = useRef<any>(null);
   const onPickRef = useRef(onPick);
-  onPickRef.current = onPick;
+  useEffect(() => {
+    onPickRef.current = onPick;
+  });
 
   const drawMarker = () => {
     const L = LRef.current;

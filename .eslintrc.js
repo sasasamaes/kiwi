@@ -34,4 +34,11 @@ module.exports = {
     '@kiwi/no-raw-location-assign': 'error',
   },
   ignorePatterns: ['node_modules/', 'dist/', '.next/', 'build/'],
+  overrides: [
+    {
+      files: ['*.config.js'],
+      env: { node: true },
+      rules: { '@typescript-eslint/no-var-requires': 'off' },
+    },
+  ],
 };

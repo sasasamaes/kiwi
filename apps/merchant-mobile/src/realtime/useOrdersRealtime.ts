@@ -22,7 +22,9 @@ export function useOrdersRealtime({
   enabled?: boolean;
 }) {
   const handler = useRef(onEvent);
-  handler.current = onEvent;
+  useEffect(() => {
+    handler.current = onEvent;
+  });
 
   useEffect(() => {
     if (!enabled) return;

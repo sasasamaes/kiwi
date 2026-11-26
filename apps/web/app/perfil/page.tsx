@@ -159,6 +159,40 @@ export default function PerfilPage() {
     };
   }, [user]);
 
+  const drawMarker = () => {
+    const L = LRef.current;
+    const map = mapObj.current;
+    if (!L || !map) return;
+    if (markerObj.current) {
+      markerObj.current.remove();
+      markerObj.current = null;
+    }
+    const lat = Number(form.latitude);
+    const lng = Number(form.longitude);
+    if (
+      form.latitude === '' ||
+      form.longitude === '' ||
+      !Number.isFinite(lat) ||
+      !Number.isFinite(lng)
+    ) {
+      return;
+    }
+    const icon = L.divIcon({
+      html: `<img src="/kiwi.svg" alt="${t('webshop2.perfil.markerAlt')}" style="width:34px;height:34px;display:block;border-radius:999px;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35);background:#fff;"/>`,
+      className: 'merchant-point',
+      iconSize: [34, 34],
+      iconAnchor: [17, 17],
+    });
+    const marker = L.marker([lat, lng], { draggable: true, icon })
+      .addTo(map)
+      .bindTooltip(t('webshop2.perfil.markerTooltip'));
+    marker.on('dragend', () => {
+      const p = marker.getLatLng();
+      setForm((f) => ({ ...f, latitude: p.lat.toFixed(6), longitude: p.lng.toFixed(6) }));
+    });
+    markerObj.current = marker;
+  };
+
   // Mini-mapa: init una vez cargado el perfil; el punto se redibuja con el form.
   useEffect(() => {
     if (loading || mapObj.current || !mapDivRef.current) return;
@@ -201,40 +235,6 @@ export default function PerfilPage() {
     if (mapObj.current) drawMarker();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [form.latitude, form.longitude]);
-
-  const drawMarker = () => {
-    const L = LRef.current;
-    const map = mapObj.current;
-    if (!L || !map) return;
-    if (markerObj.current) {
-      markerObj.current.remove();
-      markerObj.current = null;
-    }
-    const lat = Number(form.latitude);
-    const lng = Number(form.longitude);
-    if (
-      form.latitude === '' ||
-      form.longitude === '' ||
-      !Number.isFinite(lat) ||
-      !Number.isFinite(lng)
-    ) {
-      return;
-    }
-    const icon = L.divIcon({
-      html: `<img src="/kiwi.svg" alt="${t('webshop2.perfil.markerAlt')}" style="width:34px;height:34px;display:block;border-radius:999px;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35);background:#fff;"/>`,
-      className: 'merchant-point',
-      iconSize: [34, 34],
-      iconAnchor: [17, 17],
-    });
-    const marker = L.marker([lat, lng], { draggable: true, icon })
-      .addTo(map)
-      .bindTooltip(t('webshop2.perfil.markerTooltip'));
-    marker.on('dragend', () => {
-      const p = marker.getLatLng();
-      setForm((f) => ({ ...f, latitude: p.lat.toFixed(6), longitude: p.lng.toFixed(6) }));
-    });
-    markerObj.current = marker;
-  };
 
   const useMyLocation = () => {
     if (!navigator.geolocation) {

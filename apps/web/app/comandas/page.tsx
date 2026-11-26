@@ -120,6 +120,7 @@ export default function ComandasPage() {
   };
 
   const timeAgo = (iso: string): string => {
+    // eslint-disable-next-line react-hooks/purity -- tiempo transcurrido: se recalcula en cada render del listado.
     const mins = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60000));
     if (mins < 1) return t('webshop1.comandas.timeNow');
     if (mins < 60) return t('webshop1.comandas.timeMins', { count: mins });
