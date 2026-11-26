@@ -138,7 +138,6 @@ Ver [CONTRIBUTING.md](./CONTRIBUTING.md) — setup local, puertos, cuentas demo 
 
 ## 📄 Licencia
 
-Copyright © 2026 Francisco Javier Campos Diaz. Todos los derechos reservados.
+Copyright © 2026 Francisco Javier Campos Diaz. Licencia Apache-2.0 — ver [LICENSE](./LICENSE).
 
-Software propietario: queda prohibida su copia, uso, modificación o distribución
-sin autorización previa y por escrito del titular. Ver [LICENSE](./LICENSE).
+Sos libre de usar, modificar y distribuir este código (incl. forks), siempre que mantengas el aviso de copyright y la licencia.
