@@ -1,1 +1,1 @@
-npx lint-staged
+node scripts/guardrails.mjs && npx lint-staged

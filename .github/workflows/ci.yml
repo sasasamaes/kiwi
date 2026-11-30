@@ -86,6 +86,16 @@ jobs:
       - name: Run API tests
         run: cd api && npm test
 
+      - name: Run software-factory evals
+        run: node scripts/evals.mjs || true
+
+      - name: Upload evals report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: evals-report
+          path: evals-report.json
+
       - name: Build API with NestJS
         run: cd api && npx nest build
 
